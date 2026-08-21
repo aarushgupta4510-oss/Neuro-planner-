@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1020"><title>NeuroPlan — Test Planner</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:#070b16;color:#eef2ff}button,input,textarea,select{font:inherit}button{cursor:pointer}
+#app{height:100%;display:grid;grid-template-columns:250px 1fr}.side{background:#0b1222;border-right:1px solid #202d48;padding:16px;display:flex;flex-direction:column;gap:16px}.brand{display:flex;gap:10px;align-items:center}.logo{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#7c3aed,#0ea5e9);font-size:20px}.bn{font-weight:900;font-size:18px}.bs{font-size:9px;color:#7f8ca7}.nav{display:grid;gap:5px}.nav button,.side-action{border:0;background:transparent;color:#8d9ab5;text-align:left;border-radius:10px;padding:10px;font-weight:700}.nav button.active,.nav button:hover{background:#30205e;color:#fff}.label{font-size:9px;color:#62708a;letter-spacing:.12em;font-weight:900}.tests{display:grid;gap:6px;overflow:auto;max-height:260px}.test{background:#121c31;border:1px solid transparent;border-radius:10px;padding:9px}.test.active{border-color:#8b5cf6;background:#1b1740}.tn{font-size:11px;font-weight:800}.td{font-size:9px;color:#75839d;margin-top:3px}.primary,.secondary{border:1px solid transparent;border-radius:9px;padding:9px 12px;color:#fff;font-weight:800}.primary{background:linear-gradient(135deg,#7c3aed,#2563eb)}.secondary{background:#17223a;border-color:#31405f}.full{width:100%;margin-top:auto}.bottom{display:grid;gap:4px}
+.main{min-width:0;display:flex;flex-direction:column}.top{height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:#0b1222;border-bottom:1px solid #202d48}.title{font-size:18px;font-weight:900}.meta{font-size:10px;color:#7f8ca7;margin-top:3px}.actions{display:flex;gap:7px}.workspace{position:relative;flex:1;min-height:0}.view{display:none;position:absolute;inset:0}.view.active{display:block}
+#canvas{position:absolute;inset:0;overflow:hidden;cursor:grab;background-color:#080d1b;background-image:radial-gradient(#293550 1px,transparent 1px);background-size:30px 30px;touch-action:none}#canvas.panning{cursor:grabbing}.world{position:absolute;width:10000px;height:10000px;transform-origin:0 0}.edges{position:absolute;inset:0;width:10000px;height:10000px;overflow:visible;pointer-events:none}.edge-hit{stroke:transparent;stroke-width:20;pointer-events:stroke;cursor:pointer}.edge{stroke:#7181a5;stroke-width:3;pointer-events:none}.edge.selected{stroke:#f59e0b;stroke-width:5}.node{position:absolute;width:200px;min-height:88px;padding:13px 14px;border:1px solid #3a4a69;border-radius:15px;background:linear-gradient(145deg,#17233e,#10192d);box-shadow:0 15px 40px #0008;user-select:none;touch-action:none;cursor:grab}.node:active{cursor:grabbing}.node.selected{outline:2px solid #8b5cf6;box-shadow:0 0 0 5px #8b5cf622,0 20px 45px #0008}.node.root{background:linear-gradient(135deg,#6d28d9,#3730a3);border-color:#c4b5fd}.node.done{border-left:5px solid #22c55e;opacity:.72}.node.subject{border-left:5px solid #38bdf8}.nt{font-size:13px;font-weight:900}.nn{font-size:10px;color:#b5c1d7;margin-top:5px;line-height:1.4}.ntime{display:inline-block;margin-top:8px;padding:4px 7px;border-radius:7px;background:#091120;color:#fbbf24;font-size:9px;font-weight:800}.check{position:absolute;right:8px;top:8px;border:1px solid #42506c;background:#1c2944;color:white;border-radius:6px;width:20px;height:20px}.node.done .check{background:#166534;border-color:#22c55e}
+.tools{position:absolute;top:14px;left:14px;z-index:5;display:flex;gap:5px;max-width:70%;flex-wrap:wrap}.group{display:flex;gap:4px;padding:5px;border:1px solid #2b3956;border-radius:12px;background:#0c1426e8;backdrop-filter:blur(12px)}.tool{border:0;background:#17223b;color:#dbe4f5;border-radius:8px;padding:7px 9px;font-size:10px}.tool.active,.tool:hover{background:#7c3aed;color:#fff}.hint{position:absolute;bottom:12px;left:15px;color:#64728c;font-size:9px;z-index:5}
+.cards{position:absolute;right:15px;top:15px;width:280px;display:grid;gap:9px;z-index:4}.card{background:#0e172bf2;border:1px solid #2a3856;border-radius:15px;padding:13px;backdrop-filter:blur(14px);box-shadow:0 20px 50px #0005}.ct{font-size:11px;font-weight:900}.count{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}.time{background:#17223b;border-radius:8px;padding:7px;text-align:center}.time b{display:block;font-size:16px}.time span{font-size:8px;color:#8190aa}.muted{font-size:9px;color:#7886a0}.progress{height:7px;background:#1b2740;border-radius:10px;margin:8px 0 5px;overflow:hidden}.progress>div{height:100%;background:linear-gradient(90deg,#7c3aed,#22c55e);width:0}.today{position:absolute;left:15px;bottom:30px;width:330px;z-index:4}.today .item{background:#17223b;border-left:3px solid #8b5cf6;border-radius:8px;padding:8px;margin-top:6px}.item b{font-size:9px;color:#fbbf24}.item div{font-size:10px;font-weight:750;margin-top:2px}
+.page{height:100%;overflow:auto;padding:28px}.page h2{margin:0;font-size:23px}.page p{font-size:11px;color:#7f8ca7}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:18px}.day,.chapter{background:#101a30;border:1px solid #293753;border-radius:13px;padding:13px}.day h3,.chapter h3{margin:0;font-size:12px}.row{display:flex;justify-content:space-between}.schedule-item{margin-top:7px;padding:8px;background:#17223b;border-radius:8px;font-size:10px}.schedule-item small{display:block;color:#fbbf24;margin-top:3px}.chapter p{margin:4px 0 9px}
+.modal-bg{position:fixed;inset:0;background:#02050dcc;display:grid;place-items:center;z-index:50}.modal{width:min(520px,92vw);max-height:90vh;overflow:auto;background:#0e172b;border:1px solid #354362;border-radius:17px;padding:19px;box-shadow:0 30px 90px #0009}.mh{display:flex;justify-content:space-between}.close{background:none;border:0;color:#fff;font-size:22px}.field{margin:10px 0}.field label{display:block;font-size:9px;color:#8b99b3;margin-bottom:4px}.field input,.field textarea,.field select{width:100%;background:#17223b;color:#fff;border:1px solid #34425f;border-radius:8px;padding:9px;outline:0}.ma{display:flex;justify-content:flex-end;gap:7px;margin-top:14px}.toast{position:fixed;right:18px;bottom:18px;background:#17223b;border:1px solid #405071;padding:10px 13px;border-radius:9px;font-size:10px;z-index:100;opacity:0;transform:translateY(8px);transition:.2s}.toast.show{opacity:1;transform:none}
+@media(max-width:850px){#app{grid-template-columns:64px 1fr}.side{padding:10px}.bn,.bs,.nav span,.label,.tests,.bottom{display:none}.brand{justify-content:center}.cards{width:235px}.today{width:285px}.quick{display:none}}@media(max-width:600px){.cards,.today{display:none}.top{padding:0 10px}.actions .secondary{display:none}.tools{max-width:95%}}
+
+/* v5 planning UX */
+.node .node-actions{display:none;gap:4px;position:absolute;right:7px;bottom:7px}
+.node.selected .node-actions{display:flex}
+.node-action{border:1px solid #3d4d6b;background:#182640;color:#dbeafe;border-radius:6px;padding:4px 6px;font-size:9px}
+.node-action:hover{background:#7c3aed;color:#fff}
+.badge{display:inline-block;font-size:8px;font-weight:800;padding:3px 6px;border-radius:999px;background:#1d4ed8;color:#dbeafe;margin-bottom:6px}
+.node-meta{font-size:8px;color:#8493ae;margin-top:5px;line-height:1.35}
+.edge-hit{stroke:transparent;stroke-width:26;pointer-events:stroke;cursor:pointer}
+.edge.selected{stroke:#f59e0b;stroke-width:5}
+.edge-delete{position:absolute;z-index:20;width:25px;height:25px;border-radius:50%;border:2px solid #f59e0b;background:#291b08;color:#ffd58a;font-weight:900;display:none;place-items:center;box-shadow:0 4px 16px #0008;transform:translate(-50%,-50%)}
+.edge-delete.show{display:grid}
+.edge-label{position:absolute;z-index:19;padding:3px 6px;border:1px solid #394968;background:#101a30;color:#9fb0cc;border-radius:6px;font-size:8px;pointer-events:none;transform:translate(-50%,-50%);display:none}
+.edge-label.show{display:block}
+.connection-bar{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:15;display:none;gap:7px;align-items:center;background:#0e172bf5;border:1px solid #f59e0b;border-radius:12px;padding:7px 9px;box-shadow:0 12px 30px #0008}
+.connection-bar.show{display:flex}.connection-bar span{font-size:10px;color:#ffd58a}.connection-bar button{font-size:9px;padding:6px 8px}
+.syllabus-picker{display:grid;grid-template-columns:1fr 1fr;gap:10px}.syllabus-picker .wide{grid-column:1/-1}
+.syllabus-tree{max-height:360px;overflow:auto;border:1px solid #293753;border-radius:10px;padding:7px;background:#0b1325}
+.syl-subject{margin-bottom:7px;border:1px solid #263650;border-radius:9px;overflow:hidden}.syl-subject>button{width:100%;text-align:left;border:0;background:#131f37;color:#fff;padding:9px;font-weight:850;font-size:10px}.syl-chapter{padding:8px;border-top:1px solid #263650}.syl-chapter-head{display:flex;justify-content:space-between;gap:5px;align-items:center}.syl-chapter-head b{font-size:10px}.syl-topics{display:grid;gap:5px;margin-top:6px}.syl-topic{padding:7px 8px;border-radius:7px;background:#17233d;font-size:9px}.syl-topic strong{display:block;font-size:9px}.syl-subtopics{margin-top:5px;color:#8493ae;line-height:1.5}.pick-btn{border:1px solid #3b4b6b;background:#1a2945;color:#dbeafe;border-radius:6px;padding:5px 7px;font-size:8px}.pick-btn:hover{background:#7c3aed;color:#fff}
+.chip{display:inline-flex;align-items:center;padding:4px 7px;border-radius:999px;background:#17233d;border:1px solid #30405f;color:#b8c5dc;font-size:8px;margin:2px}
+</style></head>
+<body><div id="app">
+<aside class="side"><div class="brand"><div class="logo">🧠</div><div><div class="bn">NeuroPlan</div><div class="bs">Visual Test Planner</div></div></div>
+<nav class="nav"><button class="active" data-view="canvas">⌖ <span>Mind Map</span></button><button data-view="schedule">▣ <span>Schedule</span></button><button data-view="syllabus">▤ <span>Syllabus</span></button></nav>
+<div class="label">MY TESTS</div><div id="tests" class="tests"></div><button id="newTest" class="primary full">＋ New Test</button><div class="bottom"><button id="export" class="side-action">⇩ Export</button><button id="import" class="side-action">⇧ Import</button><input id="file" type="file" accept=".json" hidden></div></aside>
+<main class="main"><header class="top"><div><div id="title" class="title"></div><div id="meta" class="meta"></div></div><div class="actions"><button id="details" class="secondary">Test details</button><button id="add" class="primary">＋ Add topic</button></div></header>
+<section class="workspace">
+<div id="canvasView" class="view active"><div id="canvas"><div id="world" class="world"><svg id="edges" class="edges"></svg><div id="edgeControls"></div><div id="nodes"></div></div></div>
+<div class="tools"><div class="group"><button class="tool" data-add="topic">＋ Topic</button><button class="tool" data-add="subtopic">＋ Subtopic</button><button class="tool" data-add="task">＋ Task</button><button class="tool" data-add="revision">＋ Revision</button><button class="tool" data-add="mock">＋ Mock Test</button></div><div class="group"><button id="select" class="tool active">⌖ Select</button><button id="connect" class="tool">↗ Connect</button><button id="connections" class="tool">⇄ Connections</button><button id="syllabusAdd" class="tool">＋ From syllabus</button><button id="deleteEdgeTop" class="tool">⌫ Delete arrow</button><button id="fit" class="tool">Fit</button><button id="layout" class="tool">Auto layout</button><button id="minus" class="tool">−</button><span id="zoom" class="tool">100%</span><button id="plus" class="tool">＋</button></div></div>
+<div id="connectionBar" class="connection-bar"><span id="connectionText"></span><button class="secondary" id="deleteConnection">Delete connection</button><button class="secondary" id="cancelConnection">Cancel</button></div><div class="hint">Drag nodes • Tablet touch works • Space + drag pans • Tap an arrow to select it, then use Delete arrow / the orange × button • Double-click a node to edit</div>
+<div class="cards"><div class="card"><div class="ct">NEXT TEST</div><div id="count" class="count"></div><div id="deadline" class="muted"></div></div><div class="card"><div class="row"><div class="ct">PREPARATION</div><b id="percent">0%</b></div><div class="progress"><div id="fill"></div></div><div id="progressText" class="muted"></div></div></div>
+<div class="card today"><div class="ct">TODAY'S PLAN</div><div id="today"></div></div></div>
+<div id="scheduleView" class="view"><div class="page"><h2>Study Schedule</h2><p>Topics scheduled on the canvas, grouped by day.</p><div id="schedule" class="grid"></div></div></div>
+<div id="syllabusView" class="view"><div class="page"><h2>Class 11 & 12 PCB Syllabus</h2><p>Browse the built-in Class 11/12 PCB preparation syllabus by Subject → Chapter → Topic → Subtopic. Add any level directly to your map.</p><div style="display:flex;gap:8px;margin-top:15px"><select id="cls" class="secondary"><option>11</option><option>12</option></select><select id="subj" class="secondary"><option>Physics</option><option>Chemistry</option><option>Biology</option></select></div><div id="syllabus" class="grid"></div></div></div>
+</section></main></div><div id="modal"></div><div id="toast" class="toast"></div>
+<script>
+const S={11:{Physics:["Units and Measurements","Motion in a Straight Line","Motion in a Plane","Laws of Motion","Work, Energy and Power","System of Particles and Rotational Motion","Gravitation","Mechanical Properties of Solids","Mechanical Properties of Fluids","Thermodynamics","Kinetic Theory","Oscillations","Waves"],Chemistry:["Some Basic Concepts of Chemistry","Structure of Atom","Classification of Elements","Chemical Bonding and Molecular Structure","Thermodynamics","Equilibrium","Redox Reactions","Organic Chemistry – Basic Principles","Hydrocarbons"],Biology:["The Living World","Biological Classification","Plant Kingdom","Animal Kingdom","Morphology of Flowering Plants","Anatomy of Flowering Plants","Structural Organisation in Animals","Cell: The Unit of Life","Biomolecules","Cell Cycle and Cell Division","Photosynthesis in Plants","Respiration in Plants","Plant Growth and Development","Digestion and Absorption","Breathing and Exchange of Gases","Body Fluids and Circulation","Excretory Products and Elimination","Locomotion and Movement","Neural Control and Coordination","Chemical Coordination and Integration"]},12:{Physics:["Electric Charges and Fields","Electrostatic Potential and Capacitance","Current Electricity","Moving Charges and Magnetism","Magnetism and Matter","Electromagnetic Induction","Alternating Current","Electromagnetic Waves","Ray Optics and Optical Instruments","Wave Optics","Dual Nature of Radiation and Matter","Atoms","Nuclei","Semiconductor Electronics"],Chemistry:["Solutions","Electrochemistry","Chemical Kinetics","The d- and f-Block Elements","Coordination Compounds","Haloalkanes and Haloarenes","Alcohols, Phenols and Ethers","Aldehydes, Ketones and Carboxylic Acids","Amines","Biomolecules","Polymers"],Biology:["Sexual Reproduction in Flowering Plants","Human Reproduction","Reproductive Health","Principles of Inheritance and Variation","Molecular Basis of Inheritance","Evolution","Human Health and Disease","Microbes in Human Welfare","Biotechnology: Principles and Processes","Biotechnology and its Applications","Organisms and Populations","Ecosystem","Biodiversity and Conservation"]}};
+const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)], id=()=>crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now();
+const day=d=>new Date(d+"T00:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}), today=()=>new Date().toISOString().slice(0,10);
+function makeTest(){let r={id:id(),title:"My Test",note:"Test deadline",root:true,x:900,y:650};return{id:id(),name:"My First Test",date:new Date(Date.now()+14*864e5).toISOString().slice(0,10),class:"11",nodes:[r],edges:[]}}
+let state=JSON.parse(localStorage.getItem("neuroplan_v5")||localStorage.getItem("neuroplan_v4")||"null")||(()=>{let t=makeTest();return{tests:[t],current:t.id,view:{x:500,y:120,scale:1}}})();
+let selected=null,edgeSelected=null,connectFrom=null,mode="select",drag=null,pan=null,space=false;
+const cur=()=>state.tests.find(t=>t.id===state.current)||state.tests[0], save=()=>localStorage.setItem("neuroplan_v5",JSON.stringify(state));
+function esc(x){return String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function normalizeNodes(){cur().nodes.forEach(n=>{if(!n.subject&&n.note&&S[cur().class]){for(const sub of Object.keys(S[cur().class]))if(S[cur().class][sub].includes(n.title)){n.subject=sub;n.chapter=n.title}}})}
+function render(){renderTests();renderNodes();renderEdges();renderInfo();renderSchedule();renderSyllabus();apply();$("#title").textContent=cur().name;$("#meta").textContent=`Class ${cur().class} • Test: ${day(cur().date)} • ${cur().nodes.filter(n=>!n.root).length} topics`}
+function renderTests(){$("#tests").innerHTML=state.tests.map(t=>`<div class="test ${t.id===state.current?"active":""}" data-id="${t.id}"><div class="tn">${esc(t.name)}</div><div class="td">${day(t.date)}</div></div>`).join("");$$(".test").forEach(x=>x.onclick=()=>{state.current=x.dataset.id;selected=null;save();render()})}
+function renderNodes(){
+  const box=$("#nodes");box.innerHTML="";
+  cur().nodes.forEach(n=>{
+    const el=document.createElement("div");
+    el.className=`node ${n.root?"root":""} ${n.subject?"subject":""} ${n.done?"done":""} ${selected===n.id?"selected":""}`;
+    el.style.left=n.x+"px";el.style.top=n.y+"px";el.dataset.id=n.id;
+    const hierarchy=[n.subject,n.chapter,n.topic,n.subtopic].filter(Boolean);
+    el.innerHTML=`<button class="check" title="Mark complete">${n.done?"✓":""}</button>
+      ${n.subject?`<div class="badge">${esc(n.subject)}</div>`:""}
+      <div class="nt">${esc(n.title)}</div>
+      ${hierarchy.length>1?`<div class="node-meta">${hierarchy.slice(1).map(esc).join("  ›  ")}</div>`:""}
+      <div class="nn">${esc(n.note||"")}</div>
+      ${n.date?`<div class="ntime">📅 ${day(n.date)}${n.time?" • "+esc(n.time):""}</div>`:""}
+      <div class="node-actions">
+        <button class="node-action node-connect">↗ Connect</button>
+        <button class="node-action node-edit">Edit</button>
+        <button class="node-action node-delete">Delete</button>
+      </div>`;
+    el.addEventListener("pointerdown",e=>nodeDown(e,n.id));
+    el.addEventListener("dblclick",e=>{e.stopPropagation();edit(n.id)});
+    el.querySelector(".check").onclick=e=>{e.stopPropagation();n.done=!n.done;save();render()};
+    el.querySelector(".node-connect").onclick=e=>{e.stopPropagation();mode="connect";connectFrom=n.id;selected=n.id;$("#connect").classList.add("active");renderNodes();toast("Now tap the node you want to connect to")};
+    el.querySelector(".node-edit").onclick=e=>{e.stopPropagation();edit(n.id)};
+    el.querySelector(".node-delete").onclick=e=>{e.stopPropagation();deleteNode(n.id)};
+    box.appendChild(el);
+  });
+}
+function renderEdges(){
+  const s=$("#edges"),controls=$("#edgeControls");s.innerHTML="";controls.innerHTML="";
+  const t=cur();
+  const defs=document.createElementNS("http://www.w3.org/2000/svg","defs");
+  const m=document.createElementNS("http://www.w3.org/2000/svg","marker");
+  m.id="arrow";m.setAttribute("markerWidth","9");m.setAttribute("markerHeight","9");m.setAttribute("refX","8");m.setAttribute("refY","4");m.setAttribute("orient","auto");
+  const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d","M0,0 L0,8 L8,4 z");p.setAttribute("fill","#7181a5");m.appendChild(p);defs.appendChild(m);s.appendChild(defs);
+  t.edges.forEach((ed,i)=>{
+    const a=t.nodes.find(n=>n.id===ed.a),b=t.nodes.find(n=>n.id===ed.b);if(!a||!b)return;
+    const x1=a.x+100,y1=a.y+44,x2=b.x+100,y2=b.y+44;
+    const hit=document.createElementNS("http://www.w3.org/2000/svg","line");
+    hit.classList.add("edge-hit");hit.setAttribute("x1",x1);hit.setAttribute("y1",y1);hit.setAttribute("x2",x2);hit.setAttribute("y2",y2);
+    hit.dataset.i=i;hit.addEventListener("pointerdown",e=>{e.stopPropagation();edgeSelected=i;selected=null;renderEdges()});s.appendChild(hit);
+    const l=document.createElementNS("http://www.w3.org/2000/svg","line");
+    l.classList.add("edge",...(edgeSelected===i?["selected"]:[]));l.setAttribute("x1",x1);l.setAttribute("y1",y1);l.setAttribute("x2",x2);l.style.markerEnd="url(#arrow)";s.appendChild(l);
+    if(edgeSelected===i){
+      const del=document.createElement("button");del.className="edge-delete show";del.textContent="×";del.title="Delete connection";
+      del.style.left=((x1+x2)/2)+"px";del.style.top=((y1+y2)/2)+"px";
+      del.onclick=e=>{e.stopPropagation();deleteEdge(i)};controls.appendChild(del);
+      const label=document.createElement("div");label.className="edge-label show";label.textContent=`${a.title} → ${b.title}`;
+      label.style.left=((x1+x2)/2)+"px";label.style.top=((y1+y2)/2-22)+"px";controls.appendChild(label);
+    }
+  });
+  updateConnectionBar();
+}
+function updateConnectionBar(){let bar=$("#connectionBar");if(!bar)return;if(edgeSelected!==null&&cur().edges[edgeSelected]){let e=cur().edges[edgeSelected],a=cur().nodes.find(n=>n.id===e.a),b=cur().nodes.find(n=>n.id===e.b);$("#connectionText").textContent=`${a?.title||"Node"} → ${b?.title||"Node"}`;bar.classList.add("show")}else bar.classList.remove("show")}
+function deleteEdge(i){const t=cur();if(i<0||i>=t.edges.length)return;t.edges.splice(i,1);edgeSelected=null;save();renderEdges();toast("Connection deleted")}
+function deleteNode(nid){const t=cur(),n=t.nodes.find(x=>x.id===nid);if(!n||n.root)return;t.nodes=t.nodes.filter(x=>x.id!==nid);t.edges=t.edges.filter(e=>e.a!==nid&&e.b!==nid);selected=null;save();render();toast("Node deleted")}
+function connectionsModal(){
+  const t=cur();
+  const list=t.edges.map((e,i)=>{const a=t.nodes.find(n=>n.id===e.a),b=t.nodes.find(n=>n.id===e.b);return a&&b?`<div class="schedule-item" style="display:flex;justify-content:space-between;align-items:center"><span>${esc(a.title)} <b>→</b> ${esc(b.title)}</span><button class="secondary del-edge" data-i="${i}">Delete</button></div>`:""}).join("");
+  modal("Connections",`${list||'<div class="muted">No connections yet.</div>'}<div class="ma"><button class="secondary" id="mc">Close</button></div>`);
+  $$(".del-edge").forEach(b=>b.onclick=()=>{deleteEdge(Number(b.dataset.i));close();connectionsModal()});
+  $("#mc").onclick=close;
+}
+function renderInfo(){let diff=Math.max(0,new Date(cur().date+"T23:59:59")-Date.now()),d=Math.floor(diff/864e5),h=Math.floor(diff%864e5/36e5),m=Math.floor(diff%36e5/6e4),s=Math.floor(diff%6e4/1e3);$("#count").innerHTML=[["D",d],["H",h],["M",m],["S",s]].map(x=>`<div class="time"><b>${x[1]}</b><span>${x[0]}</span></div>`).join("");$("#deadline").textContent="Deadline: "+day(cur().date);let a=cur().nodes.filter(n=>!n.root),done=a.filter(n=>n.done).length,p=a.length?Math.round(done/a.length*100):0;$("#percent").textContent=p+"%";$("#fill").style.width=p+"%";$("#progressText").textContent=`${done} of ${a.length} topics completed`;let q=a.filter(n=>n.date===today()).sort((a,b)=>(a.time||"").localeCompare(b.time||""));$("#today").innerHTML=q.length?q.map(n=>`<div class="item"><b>${esc(n.time||"Any time")}</b><div>${esc(n.title)}</div></div>`).join(""):`<div class="muted" style="margin-top:8px">Nothing scheduled today.</div>`}
+function renderSchedule(){let map={};cur().nodes.filter(n=>!n.root&&n.date).forEach(n=>(map[n.date]??=[]).push(n));let keys=Object.keys(map).sort();$("#schedule").innerHTML=keys.length?keys.map(d=>`<div class="day"><div class="row"><h3>${day(d)}</h3><span class="muted">${map[d].length} topics</span></div>${map[d].sort((a,b)=>(a.time||"").localeCompare(b.time||"")).map(n=>`<div class="schedule-item">${n.done?"✓ ":""}${esc(n.title)}<small>${esc(n.time||"Any time")}${n.duration?" • "+n.duration+" min":""}</small></div>`).join("")}</div>`).join(""):`<div class="muted">No scheduled topics yet.</div>`}
+
+const TOPIC_BANK={
+"Units and Measurements":[["Units, dimensions and errors",["SI units","Dimensional analysis","Significant figures"]],["Measurements",["Vernier calipers","Screw gauge","Experimental errors"]],["Practical numericals",["Error propagation","Graph-based measurements"]]],
+"Motion in a Straight Line":[["Kinematics",["Position and displacement","Speed and velocity","Acceleration"]],["Graphs",["x-t graph","v-t graph","a-t graph"]],["Equations of motion",["Uniform motion","Uniform acceleration","Free-fall"]]],
+"Motion in a Plane":[["Vectors",["Vector addition","Components","Unit vectors"]],["Projectile motion",["Horizontal projection","Oblique projection","Range and time of flight"]],["Relative motion",["Relative velocity","River-boat problems"]]],
+"Laws of Motion":[["Newton's laws",["First law","Second law","Third law"]],["Friction",["Static friction","Kinetic friction","Inclined plane"]],["Circular dynamics",["Centripetal force","Banking of roads"]]],
+"Work, Energy and Power":[["Work",["Constant force","Variable force","Work-energy theorem"]],["Energy",["Kinetic energy","Potential energy","Conservation of energy"]],["Power and collisions",["Power","Elastic collision","Inelastic collision"]]],
+"System of Particles and Rotational Motion":[["Centre of mass",["Two-particle system","Continuous mass distribution"]],["Rotation",["Angular velocity","Torque","Moment of inertia"]],["Rolling motion",["Pure rolling","Angular momentum","Conservation"]]],
+"Gravitation":[["Gravitational field",["Newton's law","Field intensity","Potential"]],["Satellites",["Orbital velocity","Escape velocity","Energy of satellite"]],["Kepler laws",["Planetary motion","Geostationary satellite"]]],
+"Thermodynamics":[["Thermal equilibrium",["Zeroth law","Temperature scales"]],["First law",["Internal energy","Work done","Heat transfer"]],["Processes",["Isothermal","Adiabatic","Cyclic process"]]],
+"Kinetic Theory":[["Gas model",["Ideal gas","Pressure","Temperature"]],["Molecular speeds",["RMS speed","Average speed","Most probable speed"]],["Degrees of freedom",["Equipartition","Specific heats"]]],
+"Oscillations":[["SHM",["Displacement","Velocity","Acceleration"]],["Energy in SHM",["Kinetic energy","Potential energy","Total energy"]],["Pendulum",["Simple pendulum","Time period","Effective length"]]],
+"Waves":[["Wave motion",["Progressive waves","Wave equation","Phase"]],["Sound",["Speed of sound","Standing waves","Beats"]],["Superposition",["Interference","Resonance"]]],
+"Some Basic Concepts of Chemistry":[["Mole concept",["Molar mass","Avogadro number","Stoichiometry"]],["Concentration",["Molarity","Molality","Mole fraction"]],["Chemical calculations",["Limiting reagent","Percentage yield"]]],
+"Structure of Atom":[["Atomic models",["Thomson","Rutherford","Bohr"]],["Quantum numbers",["Principal","Azimuthal","Magnetic and spin"]],["Electronic configuration",["Aufbau principle","Pauli exclusion","Hund rule"]]],
+"Classification of Elements":[["Periodic table",["Modern periodic law","Blocks","Periods and groups"]],["Periodic trends",["Atomic radius","Ionisation enthalpy","Electron gain enthalpy"]],["Valency",["Oxidation state","Chemical reactivity"]]],
+"Chemical Bonding and Molecular Structure":[["Bonding",["Ionic bond","Covalent bond","Coordinate bond"]],["VSEPR and hybridisation",["Shapes","Hybrid orbitals","Bond angles"]],["Molecular orbitals",["Bond order","Magnetism","MO diagrams"]]],
+"Equilibrium":[["Chemical equilibrium",["Equilibrium constant","Le Chatelier principle"]],["Ionic equilibrium",["pH","Buffer","Hydrolysis"]],["Solubility",["Ksp","Common ion effect"]]],
+"Redox Reactions":[["Oxidation and reduction",["Oxidation number","Electron transfer"]],["Balancing",["Oxidation number method","Ion-electron method"]],["Redox applications",["Disproportionation","Comproportionation"]]],
+"Organic Chemistry – Basic Principles":[["Structure of organic compounds",["Hybridisation","Isomerism","Functional groups"]],["Reaction mechanisms",["Electrophiles","Nucleophiles","Reaction intermediates"]],["Purification and analysis",["Distillation","Chromatography","Qualitative analysis"]]],
+"Hydrocarbons":[["Alkanes",["Nomenclature","Conformations","Reactions"]],["Alkenes",["Addition reactions","Markovnikov rule","Ozonolysis"]],["Alkynes and aromatics",["Acidity","Benzene","Electrophilic substitution"]]],
+"Solutions":[["Concentration terms",["Molarity","Molality","Mole fraction"]],["Colligative properties",["Raoult law","Elevation","Depression","Osmosis"]],["Abnormal molar mass",["Van't Hoff factor","Association","Dissociation"]]],
+"Electrochemistry":[["Electrochemical cells",["Galvanic cell","Cell notation","EMF"]],["Conductance",["Specific conductance","Molar conductance","Kohlrausch law"]],["Nernst equation",["Cell potential","Concentration cells"]]],
+"Chemical Kinetics":[["Rate of reaction",["Rate law","Order","Molecularity"]],["Integrated rate equations",["Zero order","First order","Half-life"]],["Arrhenius equation",["Activation energy","Temperature dependence"]]],
+"Coordination Compounds":[["Coordination terminology",["Ligands","Coordination number","Oxidation state"]],["Isomerism",["Geometrical","Optical","Linkage"]],["Bonding theories",["VBT","CFT","Magnetic behaviour"]]],
+"Biomolecules":[["Carbohydrates",["Monosaccharides","Disaccharides","Polysaccharides"]],["Proteins",["Amino acids","Peptide bond","Protein structure"]],["Nucleic acids and enzymes",["DNA","RNA","Enzyme action"]]],
+"The Living World":[["Life characteristics",["Growth","Reproduction","Metabolism"]],["Taxonomy",["Taxonomic hierarchy","Binomial nomenclature"]],["Tools of taxonomy",["Herbarium","Museums","Keys"]]],
+"Biological Classification":[["Five kingdom concept",["Monera","Protista","Fungi"]],["Plant-like groups",["Algae","Cyanobacteria"]],["Lichens and viruses",["Lichens","Viruses","Viroids"]]],
+"Plant Kingdom":[["Algae",["Chlorophyceae","Phaeophyceae","Rhodophyceae"]],["Bryophytes and pteridophytes",["Life cycles","Alternation of generations"]],["Gymnosperms and angiosperms",["Gymnosperms","Angiosperm diversity"]]],
+"Animal Kingdom":[["Animal classification",["Basis of classification","Symmetry","Germ layers"]],["Non-chordates",["Porifera","Cnidaria","Annelida","Arthropoda"]],["Chordates",["Chordata","Vertebrate classes"]]],
+"Morphology of Flowering Plants":[["Root and stem",["Root systems","Modifications","Stem modifications"]],["Leaf",["Phyllotaxy","Venation","Modifications"]],["Inflorescence and fruit",["Inflorescence","Flower","Fruit","Seed"]]],
+"Anatomy of Flowering Plants":[["Plant tissues",["Meristematic","Permanent tissues"]],["Tissue systems",["Epidermal","Ground","Vascular"]],["Anatomy",["Root anatomy","Stem anatomy","Leaf anatomy"]]],
+"Structural Organisation in Animals":[["Animal tissues",["Epithelial","Connective","Muscular","Neural"]],["Frog",["Digestive system","Circulatory system","Reproductive system"]]],
+"Cell: The Unit of Life":[["Cell structure",["Prokaryotic","Eukaryotic","Cell membrane"]],["Organelles",["Nucleus","Mitochondria","ER and Golgi"]],["Cell transport",["Diffusion","Osmosis","Active transport"]]],
+"Cell Cycle and Cell Division":[["Cell cycle",["Interphase","G1/S/G2"]],["Mitosis",["Stages","Significance"]],["Meiosis",["Meiosis I","Meiosis II","Crossing over"]]],
+"Photosynthesis in Plants":[["Light reaction",["Photosystems","Electron transport","ATP and NADPH"]],["Calvin cycle",["Carbon fixation","Reduction","Regeneration"]],["Photorespiration and adaptations",["C3 plants","C4 plants","CAM"]]],
+"Respiration in Plants":[["Glycolysis",["Steps","ATP yield","Pyruvate"]],["Krebs cycle",["Acetyl-CoA","Cycle reactions"]],["ETS",["Electron transport","Oxidative phosphorylation","Fermentation"]]],
+"Plant Growth and Development":[["Growth",["Phases","Growth rates","Conditions"]],["Plant hormones",["Auxin","Gibberellin","Cytokinin","ABA","Ethylene"]],["Photoperiodism and vernalisation",["Photoperiodism","Vernalisation"]]],
+"Digestion and Absorption":[["Digestive system",["Alimentary canal","Digestive glands"]],["Digestion",["Carbohydrates","Proteins","Fats"]],["Absorption",["Small intestine","Transport","Assimilation"]]],
+"Breathing and Exchange of Gases":[["Respiratory system",["Air passage","Lungs","Alveoli"]],["Mechanism of breathing",["Inspiration","Expiration","Pressure changes"]],["Gas exchange and transport",["O2 transport","CO2 transport"]]],
+"Body Fluids and Circulation":[["Blood",["Plasma","RBC","WBC","Platelets"]],["Heart",["Chambers","Cardiac cycle","ECG"]],["Circulation",["Double circulation","Blood pressure","Lymph"]]],
+"Excretory Products and Elimination":[["Excretory system",["Kidney","Nephron"]],["Urine formation",["Filtration","Reabsorption","Secretion"]],["Osmoregulation",["Counter-current mechanism","ADH"]]],
+"Locomotion and Movement":[["Skeletal system",["Bones","Joints","Axial skeleton"]],["Muscle contraction",["Sarcomere","Sliding filament","ATP"]],["Movement disorders",["Myasthenia","Arthritis","Osteoporosis"]]],
+"Neural Control and Coordination":[["Neuron",["Structure","Resting potential","Action potential"]],["CNS",["Brain","Spinal cord"]],["Synapse and reflex",["Synaptic transmission","Reflex arc"]]],
+"Chemical Coordination and Integration":[["Endocrine glands",["Pituitary","Thyroid","Adrenal"]],["Hormones",["Peptide hormones","Steroid hormones"]],["Feedback",["Hypothalamus","Homeostasis"]]],
+"Electric Charges and Fields":[["Electric charge",["Coulomb law","Superposition"]],["Electric field",["Field lines","Dipole"]],["Gauss law",["Flux","Applications"]]],
+"Electrostatic Potential and Capacitance":[["Potential",["Potential difference","Potential energy"]],["Capacitors",["Parallel plate","Dielectric"]],["Combination and energy",["Series/parallel","Stored energy"]]],
+"Current Electricity":[["Current and resistance",["Drift velocity","Ohm law","Resistivity"]],["Circuits",["Series/parallel","Kirchhoff laws"]],["Measuring instruments",["Wheatstone bridge","Metre bridge","Potentiometer"]]],
+"Moving Charges and Magnetism":[["Magnetic force",["Lorentz force","Charged particle motion"]],["Biot-Savart and Ampere",["Current-carrying wire","Solenoid"]],["Moving coil galvanometer",["Torque","Ammeter","Voltmeter"]]],
+"Magnetism and Matter":[["Magnetic materials",["Dia","Para","Ferro"]],["Earth magnetism",["Magnetic field","Elements of earth field"]]],
+"Electromagnetic Induction":[["Faraday law",["Flux","Induced emf"]],["Lenz law",["Direction","Energy conservation"]],["Inductance",["Self inductance","Mutual inductance"]]],
+"Alternating Current":[["AC basics",["RMS value","Average value"]],["AC circuits",["RLC","Reactance","Impedance"]],["Resonance and power",["Resonance","Power factor","Transformer"]]],
+"Electromagnetic Waves":[["EM waves",["Displacement current","Propagation"]],["Spectrum",["Radio","Microwave","IR","Visible","UV","X-ray","Gamma"]]],
+"Ray Optics and Optical Instruments":[["Reflection and refraction",["Mirror","Snell law","TIR"]],["Lenses",["Lens formula","Power","Combination"]],["Instruments",["Microscope","Telescope"]]],
+"Wave Optics":[["Interference",["YDSE","Fringe width"]],["Diffraction",["Single slit","Central maximum"]],["Polarisation",["Malus law","Brewster law"]]],
+"Dual Nature of Radiation and Matter":[["Photoelectric effect",["Einstein equation","Stopping potential"]],["Matter waves",["de Broglie wavelength","Davisson-Germer"]]],
+"Atoms":[["Bohr model",["Postulates","Energy levels"]],["Hydrogen spectrum",["Spectral series","Rydberg equation"]]],
+"Nuclei":[["Nuclear structure",["Mass defect","Binding energy"]],["Radioactivity",["Decay law","Half-life","Mean life"]],["Nuclear reactions",["Fission","Fusion"]]],
+"Semiconductor Electronics":[["Semiconductors",["Intrinsic","Extrinsic","p-n junction"]],["Diodes",["Rectifier","Zener diode"]],["Logic gates",["AND","OR","NOT","NAND","NOR"]]]
+};
+
+function chapterTopics(ch){
+  if(TOPIC_BANK[ch])return TOPIC_BANK[ch];
+  return [["Core concepts",["Definitions","Key principles","Important diagrams"]],["Formulae / facts",["Must-remember results","Units and conditions"]],["Practice",["Solved examples","PYQs","Common mistakes"]]];
+}
+function addSyllabusModal(){
+  const t=cur(), subjects=Object.keys(S[t.class]||S[11]);
+  modal("Add from syllabus",`<div class="syllabus-picker">
+    <div class="field"><label>Subject</label><select id="spSubject">${subjects.map(x=>`<option>${esc(x)}</option>`).join("")}</select></div>
+    <div class="field"><label>Chapter</label><select id="spChapter"></select></div>
+    <div class="field wide"><label>Topic</label><select id="spTopic"></select></div>
+    <div class="field wide"><label>Subtopic</label><select id="spSubtopic"></select></div>
+    <div class="field wide"><label>What should be added?</label><div><button class="primary" id="addChapterLevel">Chapter</button> <button class="secondary" id="addTopicLevel">Topic</button> <button class="secondary" id="addSubtopicLevel">Subtopic</button></div></div>
+    <div class="field wide"><label>Quick browse</label><div id="syllabusTree" class="syllabus-tree"></div></div>
+  </div><div class="ma"><button class="secondary" id="mc">Close</button></div>`);
+  const ss=$("#spSubject"),sc=$("#spChapter"),st=$("#spTopic"),su=$("#spSubtopic");
+  function fill(){
+    const subj=ss.value,chs=S[t.class]?.[subj]||[];
+    sc.innerHTML=chs.map(x=>`<option>${esc(x)}</option>`).join("");
+    const topics=chapterTopics(sc.value);
+    st.innerHTML=topics.map(x=>`<option>${esc(x[0])}</option>`).join("");
+    su.innerHTML=(topics[0]?.[1]||[]).map(x=>`<option>${esc(x)}</option>`).join("");
+    renderTree(subj);
+  }
+  function fillTopic(){
+    const topics=chapterTopics(sc.value),q=topics.find(x=>x[0]===st.value)||topics[0];
+    su.innerHTML=(q?.[1]||[]).map(x=>`<option>${esc(x)}</option>`).join("");
+  }
+  function renderTree(subj){
+    const chapters=S[t.class]?.[subj]||[];
+    $("#syllabusTree").innerHTML=chapters.map(ch=>{
+      const ts=chapterTopics(ch);
+      return `<div class="syl-chapter"><div class="syl-chapter-head"><b>${esc(ch)}</b><button class="pick-btn" data-ch="${esc(ch)}">＋ chapter</button></div><div class="syl-topics">${ts.map(q=>`<div class="syl-topic"><strong>${esc(q[0])} <button class="pick-btn" data-ch="${esc(ch)}" data-topic="${esc(q[0])}">＋ topic</button></strong><div class="syl-subtopics">${q[1].map(u=>`<span class="chip">${esc(u)} <button class="pick-btn" data-ch="${esc(ch)}" data-topic="${esc(q[0])}" data-sub="${esc(u)}">＋</button></span>`).join("")}</div></div>`).join("")}</div></div>`;
+    }).join("");
+    $$("#syllabusTree .pick-btn").forEach(b=>b.onclick=()=>addSyllabusItem(subj,b.dataset.ch,b.dataset.topic||"",b.dataset.sub||"",selected));
+  }
+  ss.onchange=fill;sc.onchange=()=>{const ts=chapterTopics(sc.value);st.innerHTML=ts.map(x=>`<option>${esc(x[0])}</option>`).join("");fillTopic();renderTree(ss.value)};st.onchange=fillTopic;
+  $("#addChapterLevel").onclick=()=>addSyllabusItem(ss.value,sc.value,"","",selected);
+  $("#addTopicLevel").onclick=()=>addSyllabusItem(ss.value,sc.value,st.value,"",selected);
+  $("#addSubtopicLevel").onclick=()=>addSyllabusItem(ss.value,sc.value,st.value,su.value,selected);
+  $("#mc").onclick=close;fill();
+}
+function renderSyllabus(){
+  let c=$("#cls").value,su=$("#subj").value;
+  const arr=S[c][su]||[];
+  $("#syllabus").innerHTML=arr.map(ch=>{const ts=chapterTopics(ch);return `<div class="chapter"><h3>${esc(ch)}</h3><p>${esc(su)} • Class ${c}</p><div>${ts.slice(0,3).map(x=>`<span class="chip">${esc(x[0])}</span>`).join("")}</div><button class="secondary addChapter" data-name="${esc(ch)}">＋ Add chapter</button><button class="primary addChapterFull" data-name="${esc(ch)}" style="margin-left:5px">＋ Browse topics</button></div>`}).join("");
+  $$(".addChapter").forEach(b=>b.onclick=()=>addSyllabusItem(su,b.dataset.name,"","",selected));
+  $$(".addChapterFull").forEach(b=>b.onclick=()=>addSyllabusModal());
+}
+function apply(){let v=state.view;$("#world").style.transform=`translate(${v.x}px,${v.y}px) scale(${v.scale})`;$("#zoom").textContent=Math.round(v.scale*100)+"%"}
+function zoom(f,cx,cy){let r=$("#canvas").getBoundingClientRect(),v=state.view,o=v.scale,n=Math.max(.25,Math.min(3,o*f)),mx=cx??r.width/2,my=cy??r.height/2,wx=(mx-v.x)/o,wy=(my-v.y)/o;v.scale=n;v.x=mx-wx*n;v.y=my-wy*n;apply();save()}
+function fit(){let ns=cur().nodes;if(!ns.length)return;let minx=Math.min(...ns.map(n=>n.x)),maxx=Math.max(...ns.map(n=>n.x)),miny=Math.min(...ns.map(n=>n.y)),maxy=Math.max(...ns.map(n=>n.y)),c=$("#canvas");state.view.scale=Math.max(.35,Math.min(1.15,Math.min((c.clientWidth-180)/(maxx-minx+250),(c.clientHeight-160)/(maxy-miny+200))));state.view.x=c.clientWidth/2-(minx+maxx+200)/2*state.view.scale;state.view.y=c.clientHeight/2-(miny+maxy+100)/2*state.view.scale;apply();save()}
+function nodeDown(e,nid){if(e.button!==undefined&&e.button!==0)return;e.stopPropagation();selected=nid;edgeSelected=null;if(mode==="connect"){if(!connectFrom)connectFrom=nid;else if(connectFrom!==nid){let t=cur();if(!t.edges.some(x=>(x.a===connectFrom&&x.b===nid)||(x.a===nid&&x.b===connectFrom)))t.edges.push({a:connectFrom,b:nid});toast("Connection created");connectFrom=null;mode="select";$("#connect").classList.remove("active");save();render()}return}let r=$("#canvas").getBoundingClientRect(),v=state.view,n=cur().nodes.find(x=>x.id===nid),x=(e.clientX-r.left-v.x)/v.scale,y=(e.clientY-r.top-v.y)/v.scale;drag={id:nid,ox:x-n.x,oy:y-n.y};e.currentTarget.setPointerCapture?.(e.pointerId);renderNodes();renderEdges()}
+function addNode(title,note="",parent=selected,meta={}){
+  let t=cur(),n={id:id(),title,note,date:"",time:"",duration:60,done:false,x:700+Math.random()*600,y:450+Math.random()*500,...meta};
+  t.nodes.push(n);
+  if(parent&&t.nodes.some(x=>x.id===parent))t.edges.push({a:parent,b:n.id});
+  selected=n.id;save();render();
+  if(!meta.fromSyllabus)edit(n.id);
+}
+function addSyllabusItem(subject,chapter,topic,subtopic,parent=selected){
+  const title=subtopic||topic||chapter;
+  const note=subtopic?`${topic} • ${chapter}`:topic?`Chapter: ${chapter}`:`${subject} • Class ${cur().class}`;
+  addNode(title,note,parent,{subject,chapter,topic,subtopic,fromSyllabus:true});
+  toast(`${title} added to your plan`);
+}
+function edit(nid){
+  let n=cur().nodes.find(x=>x.id===nid), subjects=Object.keys(S[cur().class]||S[11]);
+  modal("Edit & schedule topic",`
+    <div class="field"><label>Subject — choose from your syllabus</label><select id="es">${subjects.map(x=>`<option ${n.subject===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div>
+    <div class="field"><label>Chapter</label><select id="ec"></select></div>
+    <div class="field"><label>Topic</label><select id="et"></select></div>
+    <div class="field"><label>Subtopic</label><select id="eu"></select></div>
+    <div class="field"><button class="secondary" id="useSyllabus" type="button">Use selected syllabus item as planner label</button></div><div class="field"><label>Planner label</label><input id="mt" value="${esc(n.title)}" placeholder="Selected syllabus item"></div>
+    <div class="field"><label>Details</label><textarea id="mn" rows="3">${esc(n.note||"")}</textarea></div>
+    <div class="field"><label>Date</label><input id="md" type="date" value="${n.date||""}"></div>
+    <div class="field"><label>Start time</label><input id="mm" type="time" value="${n.time||""}"></div>
+    <div class="field"><label>Duration (minutes)</label><input id="mdu" type="number" min="5" step="5" value="${n.duration||60}"></div>
+    <label><input id="done" type="checkbox" ${n.done?"checked":""}> Completed</label>
+    <div class="ma"><button class="secondary" id="mc">Cancel</button><button class="primary" id="ms">Save changes</button></div>`);
+  const es=$("#es"),ec=$("#ec"),et=$("#et"),eu=$("#eu");
+  function fillEdit(){
+    const chapters=S[cur().class]?.[es.value]||[];
+    ec.innerHTML=chapters.map(x=>`<option ${n.chapter===x?"selected":""}>${esc(x)}</option>`).join("");
+    fillTopics();
+  }
+  function fillTopics(){
+    const qs=chapterTopics(ec.value);
+    et.innerHTML=qs.map(x=>`<option ${n.topic===x[0]?"selected":""}>${esc(x[0])}</option>`).join("");
+    fillSubs();
+  }
+  function fillSubs(){
+    const q=chapterTopics(ec.value).find(x=>x[0]===et.value)||chapterTopics(ec.value)[0];
+    eu.innerHTML=(q?.[1]||[]).map(x=>`<option ${n.subtopic===x?"selected":""}>${esc(x)}</option>`).join("");
+  }
+  function applySelection(){
+    n.subject=es.value;n.chapter=ec.value;n.topic=et.value;n.subtopic=eu.value;
+    n.title=n.subtopic||n.topic||n.chapter;
+    n.note=n.subtopic?`${n.topic} • ${n.chapter}`:n.topic?`Chapter: ${n.chapter}`:`${n.subject} • Class ${cur().class}`;
+    $("#mt").value=n.title;$("#mn").value=n.note;
+  }
+  es.onchange=fillEdit;ec.onchange=fillTopics;et.onchange=fillSubs;eu.onchange=()=>{};
+  fillEdit();
+  $("#es").value=n.subject||subjects[0];fillEdit();
+  $("#ec").value=n.chapter||$("#ec").value;fillTopics();
+  $("#et").value=n.topic||$("#et").value;fillSubs();
+  $("#eu").value=n.subtopic||$("#eu").value;
+  $("#useSyllabus").onclick=applySelection;
+  $("#mc").onclick=close;
+  $("#ms").onclick=()=>{
+    n.title=$("#mt").value.trim()||n.title;
+    n.note=$("#mn").value.trim();
+    n.date=$("#md").value;n.time=$("#mm").value;n.duration=$("#mdu").value;n.done=$("#done").checked;
+    n.subject=$("#es").value;n.chapter=$("#ec").value;n.topic=$("#et").value;n.subtopic=$("#eu").value;
+    save();close();render()
+  };
+}
+function testDetails(){let t=cur();modal("Test details",`<div class="field"><label>Test name</label><input id="tn" value="${esc(t.name)}"></div><div class="field"><label>Test date</label><input id="td" type="date" value="${t.date}"></div><div class="field"><label>Class</label><select id="tc"><option ${t.class==="11"?"selected":""}>11</option><option ${t.class==="12"?"selected":""}>12</option></select></div><div class="ma"><button class="secondary" id="mc">Cancel</button><button class="primary" id="ms">Save</button></div>`);$("#mc").onclick=close;$("#ms").onclick=()=>{t.name=$("#tn").value.trim()||"My Test";t.date=$("#td").value;t.class=$("#tc").value;save();close();render()}}
+function modal(title,body){$("#modal").innerHTML=`<div class="modal-bg"><div class="modal"><div class="mh"><h3 style="margin:0">${title}</h3><button class="close" id="mx">×</button></div>${body}</div></div>`;$("#mx").onclick=close}function close(){$("#modal").innerHTML=""}
+function toast(x){let e=$("#toast");e.textContent=x;e.classList.add("show");clearTimeout(window.tt);window.tt=setTimeout(()=>e.classList.remove("show"),1800)}
+function view(v){$$(".view").forEach(x=>x.classList.remove("active"));$("#"+v+"View").classList.add("active");$$(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.view===v))}
+$("#newTest").onclick=()=>{let t=makeTest();t.name="New Test";state.tests.push(t);state.current=t.id;save();render();testDetails()};$("#details").onclick=testDetails;$("#add").onclick=()=>addNode("New Topic","Define exactly what you need to finish.");
+$$("[data-view]").forEach(b=>b.onclick=()=>view(b.dataset.view));$("#deleteEdgeTop").onclick=()=>{if(edgeSelected!==null)deleteEdge(edgeSelected);else toast("Select an arrow first")};$("#deleteConnection").onclick=()=>{if(edgeSelected!==null)deleteEdge(edgeSelected)};$("#cancelConnection").onclick=()=>{edgeSelected=null;renderEdges()};$("#connections").onclick=connectionsModal;$("#syllabusAdd").onclick=addSyllabusModal;$("#connect").onclick=()=>{mode=mode==="connect"?"select":"connect";connectFrom=null;$("#connect").classList.toggle("active",mode==="connect")};$("#select").onclick=()=>{mode="select";connectFrom=null;$("#connect").classList.remove("active")};$("#fit").onclick=fit;$("#layout").onclick=()=>{let ns=cur().nodes.filter(n=>!n.root),r=Math.max(320,ns.length*45);ns.forEach((n,i)=>{let a=i/ns.length*Math.PI*2;n.x=900+Math.cos(a)*r;n.y=650+Math.sin(a)*r});save();render();fit()};$("#plus").onclick=()=>zoom(1.12);$("#minus").onclick=()=>zoom(.89);
+$$("[data-add]").forEach(b=>b.onclick=()=>{let k=b.dataset.add,d={topic:["New Topic","Concept to learn"],subtopic:["New Subtopic","A smaller concept"],task:["Study Task","Action to complete"],revision:["Revision Session","Review notes, formulas and mistakes"],mock:["Practice Test","Timed questions"]}[k];addNode(d[0],d[1])});
+$("#cls").onchange=renderSyllabus;$("#subj").onchange=renderSyllabus;
+$("#canvas").addEventListener("pointerdown",e=>{if(e.target.id==="canvas"||e.target.id==="world"||e.target.id==="nodes"||e.target.id==="edges"){if(space||e.pointerType==="touch"){pan={x:e.clientX,y:e.clientY,vx:state.view.x,vy:state.view.y};$("#canvas").classList.add("panning");$("#canvas").setPointerCapture?.(e.pointerId)}else{selected=null;edgeSelected=null;renderNodes();renderEdges()}}});
+document.addEventListener("pointermove",e=>{if(drag){let r=$("#canvas").getBoundingClientRect(),v=state.view,n=cur().nodes.find(x=>x.id===drag.id);n.x=(e.clientX-r.left-v.x)/v.scale-drag.ox;n.y=(e.clientY-r.top-v.y)/v.scale-drag.oy;renderNodes();renderEdges()}if(pan){state.view.x=pan.vx+e.clientX-pan.x;state.view.y=pan.vy+e.clientY-pan.y;apply()}});
+document.addEventListener("pointerup",()=>{if(drag){drag=null;save()}if(pan){pan=null;$("#canvas").classList.remove("panning");save()}});
+document.addEventListener("keydown",e=>{if(e.code==="Space"){space=true;e.preventDefault()}if(e.key==="Escape"){mode="select";connectFrom=null;edgeSelected=null;$("#connect").classList.remove("active");renderEdges()}if(e.key==="Delete"||e.key==="Backspace"){let t=cur();if(edgeSelected!==null){t.edges.splice(edgeSelected,1);edgeSelected=null;save();renderEdges();toast("Connection removed")}else if(selected){let n=t.nodes.find(x=>x.id===selected);if(n&&!n.root){t.nodes=t.nodes.filter(x=>x.id!==selected);t.edges=t.edges.filter(x=>x.a!==selected&&x.b!==selected);selected=null;save();render()}}}});document.addEventListener("keyup",e=>{if(e.code==="Space")space=false});
+$("#canvas").addEventListener("wheel",e=>{e.preventDefault();let r=$("#canvas").getBoundingClientRect();zoom(e.deltaY<0?1.1:.9,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+$("#export").onclick=()=>{let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));a.download="neuroplan-backup.json";a.click()};$("#import").onclick=()=>$("#file").click();$("#file").onchange=e=>{let f=e.target.files[0],r=new FileReader();r.onload=()=>{try{state=JSON.parse(r.result);save();render();toast("Imported")}catch{toast("Invalid backup")}};r.readAsText(f)};
+setInterval(renderInfo,1000);render();
+</script></body></html>
